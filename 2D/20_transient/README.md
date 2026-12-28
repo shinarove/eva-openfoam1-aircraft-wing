@@ -30,4 +30,146 @@ The following settings where changed:
 
     writeFormat     ascii;
     ...
+
+    functions
+    {
+  -     momErr
+  -     {
+  -         type            momentumError;
+  -         libs            (fieldFunctionObjects);
+  -         executeControl  writeTime;
+  -         writeControl    writeTime;
+  -     }
+  -
+        contErr
+        ...
+  ```
+
+* [system/fvSchemes](./system/fvSchemes)
+
+  ```diff
+    ...
+    ddtSchemes
+    {
+  -     default         steadyState;
+  +     default         Euler;
+    }
+
+    gradSchemes
+    {
+        default         Gauss linear;
+    }
+
+    divSchemes
+    {
+        default         none;
+
+  -     div(phi,U)      bounded Gauss linearUpwind grad(U);
+  +     div(phi,U)      Gauss linearUpwind grad(U);
+
+  -     div(phi,nuTilda) bounded Gauss linearUpwind grad(nuTilda);
+  +     div(phi,nuTilda) Gauss linearUpwind grad(nuTilda);
+
+        div((nuEff*dev2(T(grad(U))))) Gauss linear;
+    }
+    ...
+  ```
+
+* [system/fvSolution](./system/fvSolution)
+
+  ```diff
+    ...
+    solvers
+    {
+        p
+        {
+            solver          GAMG;
+            tolerance       1e-06;
+            relTol          0.1;
+            smoother        GaussSeidel;
+        }
+
+  +     pFinal
+  +     {
+  +         $p;
+  +         relTol          0;
+  +     }
+  +
+        U
+        {
+            solver          smoothSolver;
+            smoother        GaussSeidel;
+            nSweeps         2;
+            tolerance       1e-08;
+            relTol          0.1;
+        }
+
+  +     UFinal
+  +     {
+  +         $U;
+  +         relTol          0;
+  +     }
+  +
+        nuTilda
+        {
+            solver          smoothSolver;
+            smoother        GaussSeidel;
+            nSweeps         2;
+            tolerance       1e-08;
+            relTol          0.1;
+        }
+  +
+  +     nuTildaFinal
+  +     {
+  +         $nuTilda;
+  +         relTol          0;
+  +     }
+    }
+
+  - SIMPLE
+  + PIMPLE
+    {
+  +     momentumPredictor           yes;
+  +     nOuterCorrectors            20;
+  +     nCorrectors                 2;
+        nNonOrthogonalCorrectors    0;
+
+        residualControl
+        {
+  -         p               1e-5;
+  -         U               1e-5;
+  -         nuTilda         1e-5;
+  +         p
+  +         {
+  +             tolerance       1e-5;
+  +             relTol          0;
+  +         }
+  +         U
+  +         {
+  +             tolerance       1e-5;
+  +             relTol          0;
+  +         }
+  +         nuTilda
+  +         {
+  +             tolerance       1e-5;
+  +             relTol          0;
+  +         }
+        }
+    }
+
+    relaxationFactors
+    {
+        fields
+        {
+            p               0.3;
+  +         pFinal          1.0;
+        }
+        equations
+        {
+            U               0.7;
+  +         UFinal          1.0;
+            nuTilda         0.7;
+  +         nuTildaFinal    1.0;
+        }
+    }
   ```

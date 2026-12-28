@@ -44,14 +44,6 @@ runTimeModifiable true;
 
 functions
 {
-    momErr
-    {
-        type            momentumError;
-        libs            (fieldFunctionObjects);
-        executeControl  writeTime;
-        writeControl    writeTime;
-    }
-
     contErr
     {
         type            div;
@@ -60,7 +52,6 @@ functions
         executeControl  writeTime;
         writeControl    writeTime;
     }
-
 
     turbulenceFields1
     {
