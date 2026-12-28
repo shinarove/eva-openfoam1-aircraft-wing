@@ -10,3 +10,6 @@
 constant/polyMesh/
 # include original polyMesh
 !constant/polyMesh.orig/
+
+# include screenshots
+!screenshots/
