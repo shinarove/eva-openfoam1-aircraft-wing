@@ -32,3 +32,26 @@ The following settings were changed:
     boundaryField
     ...
   ```
+
+* [0.orig/p](./0.orig/p)
+
+  ```diff
+    ...
+    boundaryField
+    {
+        inlet
+        {
+  -         type            freestreamPressure;
+  -         freestreamValue $internalField;
+  +         type            zeroGradient;
+        }
+
+        outlet
+        {
+  -         type            freestreamPressure;
+  -         freestreamValue $internalField;
+  +         type            fixedValue;
+  +         value           $internalField;
+        }
+    ...
+  ```
