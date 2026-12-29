@@ -40,3 +40,27 @@ The following settings were changed:
     deltaT          1;
     ...
   ```
+
+* [system/fvSchemes](./system/fvSchemes)
+
+  ```diff
+    ...
+    gradSchemes
+    {
+  -     default         Gauss linear;
+  +     default         cellLimited Gauss linear 1;
+    }
+
+    divSchemes
+    {
+        default         none;
+
+        div(phi,U)      bounded Gauss linearUpwind grad(U);
+
+  -     div(phi,nuTilda) bounded Gauss linearUpwind grad(nuTilda);
+  +     div(phi,nuTilda) bounded Gauss upwind;
+
+        div((nuEff*dev2(T(grad(U))))) Gauss linear;
+    }
+    ...
+  ```
