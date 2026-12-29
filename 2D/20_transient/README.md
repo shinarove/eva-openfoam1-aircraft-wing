@@ -88,7 +88,7 @@ The following settings where changed:
   - writeControl    timeStep;
   + writeControl    adjustableRunTime;
   - writeInterval   50;
-  + writeInterval   0.05;
+  + writeInterval   0.1;
     purgeWrite      0;
 
     writeFormat     ascii;
