@@ -21,10 +21,10 @@ startTime       0;
 stopAt          endTime;
 endTime         2.0;
 
-deltaT          1e-4;
+deltaT          1e-3;
 adjustTimeStep  yes;
 maxCo           0.75;
-maxDeltaT       5e-3;
+maxDeltaT       0.05;
 
 writeControl    adjustableRunTime;
 writeInterval   0.05;

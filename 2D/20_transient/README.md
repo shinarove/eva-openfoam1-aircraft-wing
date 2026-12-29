@@ -17,10 +17,10 @@ The following settings where changed:
   + endTime         2.0;
 
   - deltaT          1;
-  + deltaT          1e-4;
+  + deltaT          1e-3;
   + adjustTimeStep  yes;
   + maxCo           0.75;
-  + maxDeltaT       5e-3;
+  + maxDeltaT       0.05;
 
   - writeControl    timeStep;
   + writeControl    adjustableRunTime;
@@ -141,15 +141,10 @@ The following settings where changed:
   -         nuTilda         1e-5;
   +         p
   +         {
-  +             tolerance       1e-5;
+  +             tolerance       1e-4;
   +             relTol          0;
   +         }
   +         U
-  +         {
-  +             tolerance       1e-5;
-  +             relTol          0;
-  +         }
-  +         nuTilda
   +         {
   +             tolerance       1e-5;
   +             relTol          0;
@@ -161,14 +156,17 @@ The following settings where changed:
     {
         fields
         {
-            p               0.3;
+  -         p               0.3;
+  +         p               0.7;
   +         pFinal          1.0;
         }
         equations
         {
-            U               0.7;
+  -         U               0.7;
+  +         U               0.9;
   +         UFinal          1.0;
-            nuTilda         0.7;
+  -         nuTilda         0.7;
+  +         nuTilda         0.9;
   +         nuTildaFinal    1.0;
         }
     }
