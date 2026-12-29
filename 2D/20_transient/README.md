@@ -43,29 +43,6 @@ The following settings where changed:
     ...
   ```
 
-* [0.orig/p](./0.orig/p)
-
-  ```diff
-    ...
-    boundaryField
-    {
-        inlet
-        {
-  -         type            freestreamPressure;
-  -         freestreamValue $internalField;
-  +         type            zeroGradient;
-        }
-
-        outlet
-        {
-  -         type            freestreamPressure;
-  -         freestreamValue $internalField;
-  +         type            fixedValue;
-  +         value           $internalField;
-        }
-    ...
-  ```
-
 * [system/controlDict](./system/controlDict)
 
   ```diff
@@ -234,3 +211,5 @@ The following settings where changed:
         }
     }
   ```
+
+* [system/mapFieldsDict](./system/mapFieldsDict) (added for mapping initial fields from [10_steady_t0](../10_steady_t0/README.md))
