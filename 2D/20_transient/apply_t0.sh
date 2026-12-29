@@ -3,7 +3,7 @@ cd "${0%/*}" || exit                                # Run from this directory
 . ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions        # Tutorial run functions
 #------------------------------------------------------------------------------
 
-STEADY_DIR="10_steady_t0"
+STEADY_DIR="../10_steady_t0"
 
 if [ ! -d "$STEADY_DIR" ]
 then
@@ -36,27 +36,12 @@ fi
 
 [ -d "$STEADY_DIR/constant/polyMesh" ] || cp -rf "$STEADY_DIR/constant/polyMesh.orig" "$STEADY_DIR/constant/polyMesh"
 
-# Apply steady-state fields to all 20_* transient cases via mapFields
-found_target=false
-for target in 20_*
-do
-    [ -d "$target" ] || continue
-    found_target=true
+restore0Dir
 
-    echo "Applying '$STEADY_DIR/$latest_time' -> '$target/0'..."
-    (
-        cd "$target" || exit 1
-        restore0Dir
-        [ -d constant/polyMesh ] || cp -rf constant/polyMesh.orig constant/polyMesh
-        rm -f log.mapFields
-        runApplication mapFields "../$STEADY_DIR" -sourceTime "$latest_time"
-    ) || exit 1
-done
+[ -d constant/polyMesh ] || cp -rf constant/polyMesh.orig constant/polyMesh
 
-if [ "$found_target" = false ]
-then
-    echo "ERROR: No transient case directories matching '20_*' found." >&2
-    exit 1
-fi
+echo "Applying '$STEADY_DIR/$latest_time' -> '0/' via mapFields..."
+rm -f log.mapFields
+runApplication mapFields "$STEADY_DIR" -sourceTime "$latest_time"
 
 #------------------------------------------------------------------------------

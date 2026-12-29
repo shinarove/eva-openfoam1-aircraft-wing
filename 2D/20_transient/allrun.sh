@@ -11,7 +11,7 @@ cd "${0%/*}" || exit                                # Run from this directory
 
 #------------------------------------------------------------------------------
 
-[ -d 0 ] || restore0Dir
+[ -d 0 ] || ./apply_t0.sh || exit 1
 
 [ -d constant/polyMesh ] || cp -rf constant/polyMesh.orig constant/polyMesh
 
