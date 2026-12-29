@@ -1,3 +1,5 @@
+.vscode/
+
 log.*
 
 # exclude all temporary ParaView files
