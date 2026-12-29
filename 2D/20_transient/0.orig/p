@@ -22,14 +22,13 @@ boundaryField
 {
     inlet
     {
-        type            freestreamPressure;
-        freestreamValue $internalField;
+        type            zeroGradient;
     }
 
     outlet
     {
-        type            freestreamPressure;
-        freestreamValue $internalField;
+        type            fixedValue;
+        value           $internalField;
     }
 
     walls

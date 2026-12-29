@@ -3,6 +3,69 @@
 This case is copied from the [reference](../00_reference/README.md) case, updated for the pimpleFoam solver.
 The following settings where changed:
 
+* [0.orig/U](./0.orig/U)
+
+  ```diff
+    ...
+    boundaryField
+    {
+        inlet
+        {
+  -         type            freestreamVelocity;
+  -         freestreamValue $internalField;
+  +         type            uniformFixedValue;
+  +         uniformValue    table
+  +         (
+  +             (0.0 (25.75 3.620 0))
+  +             (3.0 (25.75 3.620 0))
+  +             (3.2 (25.75 3.797 0))
+  +             (3.4 (25.75 4.259 0))
+  +             (3.6 (25.75 4.831 0))
+  +             (3.8 (25.75 5.293 0))
+  +             (4.0 (25.75 5.470 0))
+  +             (4.2 (25.75 5.293 0))
+  +             (4.4 (25.75 4.831 0))
+  +             (4.6 (25.75 4.259 0))
+  +             (4.8 (25.75 3.797 0))
+  +             (5.0 (25.75 3.620 0))
+  +             (8.0 (25.75 3.620 0))
+  +         );
+        }
+
+        outlet
+        {
+  -         type            freestreamVelocity;
+  -         freestreamValue $internalField;
+  +         type            inletOutlet;
+  +         inletValue      uniform (0 0 0);
+  +         value           $internalField;
+        }
+    ...
+  ```
+
+* [0.orig/p](./0.orig/p)
+
+  ```diff
+    ...
+    boundaryField
+    {
+        inlet
+        {
+  -         type            freestreamPressure;
+  -         freestreamValue $internalField;
+  +         type            zeroGradient;
+        }
+
+        outlet
+        {
+  -         type            freestreamPressure;
+  -         freestreamValue $internalField;
+  +         type            fixedValue;
+  +         value           $internalField;
+        }
+    ...
+  ```
+
 * [system/controlDict](./system/controlDict)
 
   ```diff
@@ -14,12 +77,12 @@ The following settings where changed:
     startTime       0;
     stopAt          endTime;
   - endTime         500;
-  + endTime         2.0;
+  + endTime         8.0;
 
   - deltaT          1;
   + deltaT          1e-3;
   + adjustTimeStep  yes;
-  + maxCo           0.75;
+  + maxCo           1.5;
   + maxDeltaT       0.05;
 
   - writeControl    timeStep;

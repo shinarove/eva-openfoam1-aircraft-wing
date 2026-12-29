@@ -19,11 +19,11 @@ application     pimpleFoam;
 startFrom       startTime;
 startTime       0;
 stopAt          endTime;
-endTime         2.0;
+endTime         8.0;
 
 deltaT          1e-3;
 adjustTimeStep  yes;
-maxCo           0.75;
+maxCo           1.5;
 maxDeltaT       0.05;
 
 writeControl    adjustableRunTime;
