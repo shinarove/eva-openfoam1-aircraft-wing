@@ -1,0 +1,12 @@
+# exclude all dirs
+*/
+
+# include relevant base dirs
+!0.orig
+!constant
+!system
+
+# exclude generated polyMesh
+constant/polyMesh/
+# include original polyMesh
+!constant/polyMesh.orig/
