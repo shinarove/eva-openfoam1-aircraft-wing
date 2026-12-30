@@ -16,11 +16,15 @@ The following settings were changed:
   ```diff
     ...
     stopAt          endTime;
-
   - endTime         500;
   + endTime         1000;
 
     deltaT          1;
+    
+    writeControl    timeStep;
+  - writeInterval   50;
+  + writeInterval   100;
+    purgeWrite      0;
     ...
   ```
 
