@@ -3,31 +3,6 @@
 This case is copied from the [reference](../00_reference/README.md) case and computes the converged steady-state flow (`t0`) used to initialize [20_transient](../20_transient/README.md).
 The following settings were changed:
 
-* [0.orig/U](./0.orig/U)
-
-  ```diff
-    ...
-    boundaryField
-    {
-        inlet
-        {
-  -         type            freestreamVelocity;
-  -         freestreamValue $internalField;
-  +         type            fixedValue;
-  +         value           $internalField;
-        }
-
-        outlet
-        {
-  -         type            freestreamVelocity;
-  -         freestreamValue $internalField;
-  +         type            inletOutlet;
-  +         inletValue      uniform (0 0 0);
-  +         value           $internalField;
-        }
-    ...
-  ```
-
 * [system/controlDict](./system/controlDict)
 
   ```diff
@@ -35,7 +10,7 @@ The following settings were changed:
     stopAt          endTime;
 
   - endTime         500;
-  + endTime         2000;
+  + endTime         1000;
 
     deltaT          1;
     ...
@@ -63,4 +38,34 @@ The following settings were changed:
         div((nuEff*dev2(T(grad(U))))) Gauss linear;
     }
     ...
+  ```
+
+* [system/fvSolution](./system/fvSolution)
+
+  ```diff
+    ...
+    SIMPLE
+    {
+  -     nNonOrthogonalCorrectors 0;
+  +     nNonOrthogonalCorrectors 1;
+
+        residualControl
+        ...
+    }
+
+    relaxationFactors
+    {
+        fields
+        {
+  -         p               0.3;
+  +         p               0.2;
+        }
+        equations
+        {
+  -         U               0.7;
+  +         U               0.5;
+  -         nuTilda         0.7;
+  +         nuTilda         0.5;
+        }
+    }
   ```

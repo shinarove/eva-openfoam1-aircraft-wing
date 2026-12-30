@@ -3,6 +3,29 @@
 This case is copied from the [reference](../00_reference/README.md) case, updated for the pimpleFoam solver.
 The following settings where changed:
 
+* [0.orig/p](./0.orig/p)
+
+  ```diff
+    ...
+    boundaryField
+    {
+        inlet
+        {
+  -         type            freestreamPressure;
+  -         freestreamValue $internalField;
+  +         type            zeroGradient;
+        }
+
+        outlet
+        {
+  -         type            freestreamPressure;
+  -         freestreamValue $internalField;
+  +         type            fixedValue;
+  +         value           $internalField;
+        }
+    ...
+  ```
+
 * [0.orig/U](./0.orig/U)
 
   ```diff

@@ -14,7 +14,7 @@ The following settings were changed:
     dimensions      [0 2 -1 0 0 0 0];
 
   - internalField   uniform 0.14;
-  + internalField   uniform 2.1e-6;
+  + internalField   uniform 1e-2;
 
     boundaryField
     ...
@@ -27,31 +27,8 @@ The following settings were changed:
     dimensions      [0 2 -1 0 0 0 0];
 
   - internalField   uniform 0.14;
-  + internalField   uniform 3e-5;
+  + internalField   uniform 1e-2;
 
     boundaryField
-    ...
-  ```
-
-* [0.orig/p](./0.orig/p)
-
-  ```diff
-    ...
-    boundaryField
-    {
-        inlet
-        {
-  -         type            freestreamPressure;
-  -         freestreamValue $internalField;
-  +         type            zeroGradient;
-        }
-
-        outlet
-        {
-  -         type            freestreamPressure;
-  -         freestreamValue $internalField;
-  +         type            fixedValue;
-  +         value           $internalField;
-        }
     ...
   ```
