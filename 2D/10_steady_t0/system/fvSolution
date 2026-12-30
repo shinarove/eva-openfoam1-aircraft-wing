@@ -45,7 +45,7 @@ solvers
 
 SIMPLE
 {
-    nNonOrthogonalCorrectors 0;
+    nNonOrthogonalCorrectors 1;
 
     residualControl
     {
@@ -59,12 +59,12 @@ relaxationFactors
 {
     fields
     {
-        p               0.3;
+        p               0.2;
     }
     equations
     {
-        U               0.7;
-        nuTilda         0.7;
+        U               0.5;
+        nuTilda         0.5;
     }
 }
 
