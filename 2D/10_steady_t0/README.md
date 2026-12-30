@@ -1,6 +1,14 @@
 # SimpleFoam 2D steady-state case for t0
 
-This case is copied from the [reference](../00_reference/README.md) case and computes the converged steady-state flow (`t0`) used to initialize [20_transient](../20_transient/README.md).
+This case is copied from the [reference](../00_reference/README.md) case and computes the steady-state initial flow (`t0`) used to initialize [20_transient](../20_transient/README.md).
+
+Note that this case does not strictly converge below the `residualControl` threshold of `1e-5` (the pressure residual
+plateaus around `~6e-4`, while velocity residuals reach `~1e-5` and continuity errors drop to `~3e-8`). This is
+accepted for its use as initial fields (`t0`) in the transient case, since the flow field stabilizes after roughly 500
+iterations and stops at `endTime = 1000`. The residual plateau is caused by reducing the artificial freestream turbulent
+viscosity from `0.14` to `1e-2` on the coarse tutorial mesh ($y^+ \approx 8\,000$), which leaves minor localized
+trailing-edge/wake micro-oscillations that the steady-state `simpleFoam` solver cannot fully damp out.
+
 The following settings were changed:
 
 * [system/controlDict](./system/controlDict)
