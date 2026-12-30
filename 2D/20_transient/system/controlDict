@@ -19,7 +19,7 @@ application     pimpleFoam;
 startFrom       startTime;
 startTime       0;
 stopAt          endTime;
-endTime         8.0;
+endTime         7.0;
 
 deltaT          1e-3;
 adjustTimeStep  yes;
