@@ -22,15 +22,14 @@ boundaryField
 {
     inlet
     {
-        type            fixedValue;
-        value           $internalField;
+        type            freestreamVelocity;
+        freestreamValue $internalField;
     }
 
     outlet
     {
-        type            inletOutlet;
-        inletValue      uniform (0 0 0);
-        value           $internalField;
+        type            freestreamVelocity;
+        freestreamValue $internalField;
     }
 
     walls
