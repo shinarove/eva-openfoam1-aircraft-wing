@@ -2,7 +2,3 @@
 0/
 constant/
 processor*/
-
-# Logs and ParaView files
-log.*
-*.foam
