@@ -1,5 +1,7 @@
 # Geometry
 
+## Prerequisite
+
 To generate the STLs from the geometries, Blender needs to be installed:
 
 * Windows:

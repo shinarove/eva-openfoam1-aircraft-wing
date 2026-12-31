@@ -1,4 +1,4 @@
-# SimpleFoam 2D steady-state case for t0
+# SimpleFoam 2D Steady State Case t0
 
 This case is copied from the [reference](../00_reference/README.md) case and computes the steady-state initial flow (`t0`) used to initialize [20_transient](../20_transient/README.md).
 

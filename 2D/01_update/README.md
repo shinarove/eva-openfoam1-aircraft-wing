@@ -1,4 +1,4 @@
-# Global reference model updates
+# Global Reference Model Updates
 
 This directory contains global updates to the [reference](../00_reference/README.md) model that apply to both
 steady (`1*_*`) and transient (`2*_*`) cases.
