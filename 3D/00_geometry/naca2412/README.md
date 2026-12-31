@@ -13,10 +13,13 @@ The constructed wing has the following parameters:
 
 | Parameter | Value |
 | --- | --- |
-| Half wingspan (from root to tip) $b$ | ? |
-| Wingroot depth $c_{root}$ | ? |
-| Wingtip depth $c_{tip}$ | ? |
-| Sweep $\Lambda$ | ? |
-| Dihedral angle $\Gamma$ | ? |
-| Twist $\varepsilon$ | ? |
+| Half wingspan (from root to tip) $b$ | 2m |
+| Wingroot depth $c_{root}$ | 0.6m |
+| Wingtip depth $c_{tip}$ | 0.4m |
+| Reference point | 25% of $c$ |
+| Pitch angle $i$ | +2° |
+| Sweep $\Lambda$ | 0° |
+| Dihedral angle $\Gamma$ | 2° |
+| Twist (from root to tip) $\varepsilon$ | -2° |
 | Wingtip form | straight cut |
+| Rear edge width | 0.5% of $c$ |
