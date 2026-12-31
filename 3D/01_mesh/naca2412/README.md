@@ -17,3 +17,13 @@ Generates the 3D `snappyHexMesh` computational mesh for the [NACA 2412 half-wing
   * `wing.eMesh` feature edges (blunt TE & square tip): Level 7 ($3.125\text{ mm}$)
   * Boundary layers on `wing`: 5 prism layers (`expansionRatio 1.2`, `finalLayerThickness 0.45`, relative sizes)
 * **Storage:** `writeCompression on;` in [system/controlDict](./system/controlDict) stores `polyMesh` gzip-compressed on disk.
+
+## Generated Result
+
+![View from side where the wing is attached to the `symmetryPlane`](./screenshots/view_xz.png)
+
+![Zoomed in view from side where the wing is attached to the `symmetryPlane`](./screenshots/view_xz_zoom.png)
+
+![View from the front](./screenshots/view_yz.png)
+
+![3D view of the entire geometry (red = `outlet`, white = `inlet`, green = `symmetryPlane`, blue = `wing`, not shown here the 3 `farfield` planes)](./screenshots/view_3D.png)
