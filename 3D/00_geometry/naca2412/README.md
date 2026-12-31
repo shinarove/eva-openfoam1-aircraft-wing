@@ -6,14 +6,16 @@ This directory defines the 3D half-wing geometry using the **NACA 2412** airfoil
 
 ## Directory Structure
 
-* [generate_wing.py](./generate_wing.py): parametric Blender (`bpy`) script that builds and validates the wing mesh and exports `wing.blend` and `wing.stl`.
+* [generate_wing.py](./generate_wing.py): parametric Blender script that builds and validates the wing mesh and exports `wing.blend` and `wing.stl`.
+* [render_views.py](./render_views.py): headless Blender script that renders engineering views (`X/Y`, `X/Z`, `Y/Z`, and `3D`) into [renders/](./renders/).
 * [wing.blend](./wing.blend): saved Blender scene (metric units, `1 BU = 1 m`).
 * [wing.stl](./wing.stl): watertight ASCII STL (solid name `wing`) for `snappyHexMesh`.
 
-To regenerate the geometry after editing parameters in [generate_wing.py](./generate_wing.py):
+To regenerate the geometry and preview renders after editing parameters in [generate_wing.py](./generate_wing.py):
 
 ```bash
 blender --background --python generate_wing.py
+blender --background wing.blend --python render_views.py
 ```
 
 ## Wing Geometry Parameters
@@ -42,3 +44,15 @@ blender --background --python generate_wing.py
 | Mean geometric chord | $\bar{c}$ | 0.50 m |
 | Mean aerodynamic chord | $\text{MAC}$ | 0.507 m |
 | Aspect ratio | $AR = b^2 / S$ | 8.0 |
+
+## Preview Views
+
+RGB origin triad at `(0, 0, 0)`: **Red** = `+X`, **Green** = `+Y`, **Blue** = `+Z`.
+
+| X/Y (Top / Planform) | X/Z (Side / Airfoil at Root) |
+| --- | --- |
+| ![X/Y view](./renders/view_xy.png) | ![X/Z view](./renders/view_xz.png) |
+
+| Y/Z (Front / Dihedral) | 3D Perspective (from `-X, -Y, +Z`) |
+| --- | --- |
+| ![Y/Z view](./renders/view_yz.png) | ![3D view](./renders/view_3d.png) |
