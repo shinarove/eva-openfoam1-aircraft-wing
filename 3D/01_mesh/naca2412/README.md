@@ -16,12 +16,13 @@ Generates the 3D `snappyHexMesh` computational mesh for the [NACA 2412 half-wing
     * `symmetry` ($y = 0$, `symmetryPlane`)
     * `farfield` ($y = 8$, $z = \pm 6$)
 
-* **Boundary layers (`addLayersControls`):** 5 prism layers on `wingSkin` and `wingTip` (`expansionRatio 1.2`,
-  `finalLayerThickness 0.45`, `featureAngle 60`, relative sizes); no layers on `wingTE` (avoids layer collapse on
-  the $2\text{–}3\text{ mm}$ blunt edge) or `wingRoot` (clipped at `symmetry`).
+* **Boundary layers (`addLayersControls`):** 5 prism layers on `wingSkin`, `wingTE`, and `wingTip`
+  (`expansionRatio 1.2`, `finalLayerThickness 0.45`, `featureAngle 130`, relative sizes); no layers on `wingRoot`
+  (clipped at `symmetry`).
 
-* **Snapping & quality (`snapControls` / `meshQualityControls`):** `nFeatureSnapIter 15`, `nSolveIter 50`,
-  `maxBoundarySkewness 4` (relaxed `8`) for clean snapping along the tapered, dihedral trailing edge.
+* **Snapping & quality (`snapControls` / `meshQualityControls`):** `nSmoothPatch 5`, `nRelaxIter 8`, `nSolveIter 50`,
+  `nFeatureSnapIter 15`, `multiRegionFeatureSnap true`, and `maxBoundarySkewness 15` (relaxed `20`) to avoid vertex
+  rollback dents while snapping cleanly along the multi-region trailing edge.
 
 * **Storage:** `writeCompression on;` in [system/controlDict](./system/controlDict) stores `polyMesh` gzip-compressed on disk.
 
@@ -34,7 +35,7 @@ Generates the 3D `snappyHexMesh` computational mesh for the [NACA 2412 half-wing
 | `wingBox` | Volume (`inside`) | `4` | $25\text{ mm}$ | Immediate surroundings of the wing |
 | `tipVortexBox` | Volume (`inside`) | `4` | $25\text{ mm}$ | Wingtip vortex roll-up corridor |
 | `wingRoot` | Surface (`wall`) | `(5 5)` | $12.5\text{ mm}$ | Root cap flush with `symmetry` ($y = 0$) |
-| `wingSkin` | Surface (`wall`) | `(5 6)` | $12.5\text{–}6.25\text{ mm}$ | Upper & lower aerodynamic surfaces |
+| `wingSkin` | Surface (`wall`) | `(6 6)` | $6.25\text{ mm}$ | Upper & lower aerodynamic surfaces (uniform to avoid mid-wing level-jump dents) |
 | `wingTip` | Surface (`wall`) | `(5 6)` | $12.5\text{–}6.25\text{ mm}$ | Square wingtip cap |
 | `wing.eMesh` | Feature edges | `7` | $3.125\text{ mm}$ | Explicit snapping of sharp edges (tip, root, TE) |
 | `wingTE` | Surface (`wall`) | `(9 9)` | $0.78\text{ mm}$ | Blunt trailing edge ($2.0\text{–}3.0\text{ mm}$, $\approx 2.6\text{–}3.8$ cells across thickness) |

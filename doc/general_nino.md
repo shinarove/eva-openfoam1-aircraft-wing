@@ -26,7 +26,7 @@ gross ist.
 
 ![Seitenansicht von der hinteren Kante des Flügels (direkt an der Wurzel des Flügels, evtl. nicht sehr aussagekräftig)](./images/skewed_faces_xy.png)
 
-Ein Vorschlag von Gemini war nun die Geometrie in mehreren Solids zu unterteilen: `wingSurface`, `wingTip`, `wingRoot` und
+Ein Vorschlag von Gemini war nun die Geometrie in mehreren Solids zu unterteilen: `wingSkin`, `wingTip`, `wingRoot` und
 `wingTE` (`TE` = trailing edge). Damit man bei der `snappyHexMesh`-Definiton verschiedene Genuaigkeitslevel definieren
 kann.
 

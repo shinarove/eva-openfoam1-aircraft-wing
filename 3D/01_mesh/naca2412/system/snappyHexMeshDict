@@ -92,7 +92,7 @@ castellatedMeshControls
     {
         wing
         {
-            level (5 6);
+            level (6 6);
             patchInfo
             {
                 type wall;
@@ -100,9 +100,11 @@ castellatedMeshControls
 
             regions
             {
+                // Uniform level 6 avoids mid-wing 5<->6 hanging-node dents
+                // and reduces the transition jump to wingTE to 3 levels (6 -> 9)
                 wingSkin
                 {
-                    level (5 6);
+                    level (6 6);
                     patchInfo
                     {
                         type wall;
@@ -179,16 +181,16 @@ castellatedMeshControls
 // Settings for the snapping
 snapControls
 {
-    nSmoothPatch            3;
+    nSmoothPatch            5;
     tolerance               2.0;
     nSolveIter              50;
-    nRelaxIter              5;
+    nRelaxIter              8;
 
     // Feature snapping
     nFeatureSnapIter        15;
     implicitFeatureSnap     false;
     explicitFeatureSnap     true;
-    multiRegionFeatureSnap  false;
+    multiRegionFeatureSnap  true;
 }
 
 // Settings for the layer addition
@@ -196,11 +198,17 @@ addLayersControls
 {
     relativeSizes true;
 
-    // Extrude prism layers on aerodynamic skin and tip cap only;
-    // omit wingTE (2-3 mm blunt trailing edge) and wingRoot (flush on symmetry)
+    // Extrude prism layers on all exposed wing walls (including wingTE so
+    // wingSkin layers do not slip outward along a non-layered TE patch);
+    // omit wingRoot (flush on symmetry)
     layers
     {
         wingSkin
+        {
+            nSurfaceLayers 5;
+        }
+
+        wingTE
         {
             nSurfaceLayers 5;
         }
@@ -217,7 +225,7 @@ addLayersControls
     nGrow                   0;
 
     // Advanced layer settings
-    featureAngle            60;
+    featureAngle            130;
     slipFeatureAngle        30;
     nRelaxIter              5;
     nSmoothSurfaceNormals   1;
@@ -235,7 +243,7 @@ addLayersControls
 meshQualityControls
 {
     maxNonOrtho             65;
-    maxBoundarySkewness     4;
+    maxBoundarySkewness     15;
     maxInternalSkewness     4;
     maxConcave              80;
     minVol                  1e-13;
@@ -253,7 +261,7 @@ meshQualityControls
     relaxed
     {
         maxNonOrtho         75;
-        maxBoundarySkewness 8;
+        maxBoundarySkewness 20;
     }
 }
 
