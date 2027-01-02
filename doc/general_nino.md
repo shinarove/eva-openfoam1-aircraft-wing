@@ -9,8 +9,8 @@ Command ausführen:
 foamToVTK -faceSet skewFaces -constant
 ```
 
-Dann wird ein `VTK/` Verzeichnis angelegt mit verschiednen Flächensets (`face-set/`) und dann im Set `skewFaces/`
-befindet sich dann eine `.vtp`-Datei. Dies kann man in einer offnen ParaView Sitzung als Datei öffnen und in der
+Dann wird ein `VTK/` Verzeichnis angelegt mit verschiednen Flächensets (`face-set/`), im Set `skewFaces/`
+befindet sich dann eine `.vtp`-Datei. Dies kann man in einer offenen ParaView Sitzung als Datei öffnen und in der
 Szene sichtbar machen.
 
 Beim ersten erzeugen des Meshes wurde and der hinteren Flügelkante folgende zwei (rot markierte) Flächen als "skewed"
