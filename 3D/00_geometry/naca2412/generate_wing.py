@@ -45,7 +45,19 @@ N_SPAN_SEGMENTS = 50        # Number of spanwise subdivisions (root to tip)
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 BLEND_OUTPUT_PATH = os.path.join(SCRIPT_DIR, "wing.blend")
 STL_OUTPUT_PATH = os.path.join(SCRIPT_DIR, "wing.stl")
-OBJECT_NAME = "wing"        # Also used as ASCII STL solid name for OpenFOAM
+OBJECT_NAME = "wing"        # Blender mesh object name
+
+# Multi-region ASCII STL solid names for OpenFOAM snappyHexMesh
+REGION_NAMES = (
+    "wingSkin",  # 0: upper and lower aerodynamic wing surfaces
+    "wingTE",    # 1: blunt trailing-edge strip
+    "wingTip",   # 2: flat square wingtip cap (y = SEMI_SPAN)
+    "wingRoot",  # 3: flat root cap (y = 0, flush with symmetryPlane)
+)
+REGION_SKIN = 0
+REGION_TE = 1
+REGION_TIP = 2
+REGION_ROOT = 3
 
 
 # =============================================================================
@@ -212,12 +224,14 @@ def build_wing_mesh() -> bpy.types.Object:
     bm.verts.ensure_lookup_table()
 
     # 1. Lofted wing skin (upper surface, blunt trailing edge, lower surface)
+    #    k == n_pts connects upper TE (index n_pts) to lower TE (index n_pts + 1).
     for j in range(N_SPAN_SEGMENTS):
         r0 = stations[j]
         r1 = stations[j + 1]
         for k in range(n_loop):
             k_next = (k + 1) % n_loop
-            bm.faces.new((r0[k], r0[k_next], r1[k_next], r1[k]))
+            face = bm.faces.new((r0[k], r0[k_next], r1[k_next], r1[k]))
+            face.material_index = REGION_TE if k == n_pts else REGION_SKIN
 
     # Helper to access upper/lower vertex indices in a ring:
     #   LE        = 0
@@ -226,10 +240,15 @@ def build_wing_mesh() -> bpy.types.Object:
     # Check:
     #   lower[n_pts] = n_pts + 1 (right after upper[n_pts] = n_pts -> trailing edge!)
     #   lower[1]     = 2 * n_pts = n_loop - 1 (right before LE = 0!)
-    def add_structured_cap(ring: list[bmesh.types.BMVert], flip: bool) -> None:
+    def add_structured_cap(
+        ring: list[bmesh.types.BMVert],
+        flip: bool,
+        region_idx: int,
+    ) -> None:
         # Leading-edge triangle
         tri = (ring[0], ring[1], ring[n_loop - 1])
-        bm.faces.new(tuple(reversed(tri)) if flip else tri)
+        face = bm.faces.new(tuple(reversed(tri)) if flip else tri)
+        face.material_index = region_idx
 
         # Structured quads from LE toward TE
         for i in range(1, n_pts):
@@ -238,11 +257,12 @@ def build_wing_mesh() -> bpy.types.Object:
             l1 = ring[n_loop - (i + 1)]
             l0 = ring[n_loop - i]
             quad = (u0, u1, l1, l0)
-            bm.faces.new(tuple(reversed(quad)) if flip else quad)
+            face = bm.faces.new(tuple(reversed(quad)) if flip else quad)
+            face.material_index = region_idx
 
     # 2. Root cap at y = 0 (normal pointing -Y) and tip cap at y = SEMI_SPAN (normal pointing +Y)
-    add_structured_cap(stations[0], flip=False)
-    add_structured_cap(stations[-1], flip=True)
+    add_structured_cap(stations[0], flip=False, region_idx=REGION_ROOT)
+    add_structured_cap(stations[-1], flip=True, region_idx=REGION_TIP)
 
     # Recalculate face normals consistently outward
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -277,6 +297,12 @@ def build_wing_mesh() -> bpy.types.Object:
     mesh = bpy.data.meshes.new(OBJECT_NAME)
     bm.to_mesh(mesh)
     bm.free()
+
+    # Register one material slot per STL region (index order matches REGION_NAMES)
+    for reg_name in REGION_NAMES:
+        mat = bpy.data.materials.new(name=reg_name)
+        mesh.materials.append(mat)
+
     mesh.update()
 
     wing_obj = bpy.data.objects.new(OBJECT_NAME, mesh)
@@ -315,37 +341,47 @@ def add_scene_lighting_and_camera() -> None:
 
 
 def export_ascii_stl(wing_obj: bpy.types.Object, filepath: str) -> None:
-    """Export the wing object as an OpenFOAM-compatible ASCII STL (1:1 world coordinates)."""
-    bpy.ops.object.select_all(action="DESELECT")
-    wing_obj.select_set(True)
-    bpy.context.view_layer.objects.active = wing_obj
+    """
+    Export the wing mesh as a multi-region OpenFOAM-compatible ASCII STL
+    (1:1 world coordinates), writing one `solid <region>` block per region in
+    REGION_NAMES so snappyHexMesh can apply per-region refinement and layers.
+    """
+    mesh = wing_obj.data
+    mesh.calc_loop_triangles()
 
-    bpy.ops.wm.stl_export(
-        filepath=filepath,
-        ascii_format=True,
-        export_selected_objects=True,
-        global_scale=1.0,
-        use_scene_unit=True,
-        forward_axis="Y",
-        up_axis="Z",
-        apply_modifiers=True,
-    )
+    world_mat = wing_obj.matrix_world
+    world_verts = [world_mat @ v.co for v in mesh.vertices]
 
-    # Normalize ASCII STL solid name (OpenFOAM uses the solid name as region/patch name)
-    with open(filepath, "r", encoding="utf-8") as f:
-        lines = f.readlines()
+    triangles_by_region: dict[int, list[tuple[Vector, Vector, Vector]]] = {
+        idx: [] for idx in range(len(REGION_NAMES))
+    }
 
-    if not lines or not lines[0].startswith("solid"):
-        raise RuntimeError(f"Unexpected ASCII STL header in {filepath}")
+    for tri in mesh.loop_triangles:
+        v0, v1, v2 = (world_verts[i] for i in tri.vertices)
+        triangles_by_region[tri.material_index].append((v0, v1, v2))
 
-    lines[0] = f"solid {OBJECT_NAME}\n"
-    for idx in range(len(lines) - 1, -1, -1):
-        if lines[idx].startswith("endsolid"):
-            lines[idx] = f"endsolid {OBJECT_NAME}\n"
-            break
-
+    print("=== Multi-Region STL Export ===")
     with open(filepath, "w", encoding="utf-8", newline="\n") as f:
-        f.writelines(lines)
+        for idx, reg_name in enumerate(REGION_NAMES):
+            tris = triangles_by_region[idx]
+            if not tris:
+                raise RuntimeError(f"STL region {reg_name!r} has no triangles!")
+            print(f"  solid {reg_name:<10s}: {len(tris):6d} triangles")
+            f.write(f"solid {reg_name}\n")
+            for v0, v1, v2 in tris:
+                normal = (v1 - v0).cross(v2 - v0)
+                length = normal.length
+                if length <= 1e-15:
+                    raise RuntimeError(f"Degenerate triangle found in region {reg_name!r}")
+                normal /= length
+                f.write(f"facet normal {normal.x:.8g} {normal.y:.8g} {normal.z:.8g}\n")
+                f.write(" outer loop\n")
+                f.write(f"  vertex {v0.x:.8g} {v0.y:.8g} {v0.z:.8g}\n")
+                f.write(f"  vertex {v1.x:.8g} {v1.y:.8g} {v1.z:.8g}\n")
+                f.write(f"  vertex {v2.x:.8g} {v2.y:.8g} {v2.z:.8g}\n")
+                f.write(" endloop\n")
+                f.write("endfacet\n")
+            f.write(f"endsolid {reg_name}\n")
 
 
 def report_bounding_box(wing_obj: bpy.types.Object) -> None:

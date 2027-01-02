@@ -26,6 +26,14 @@ geometry
     {
         type triSurfaceMesh;
         name wing;
+
+        regions
+        {
+            wingSkin { name wingSkin; }
+            wingTE   { name wingTE; }
+            wingTip  { name wingTip; }
+            wingRoot { name wingRoot; }
+        }
     }
 
     wakeBox
@@ -59,8 +67,9 @@ geometry
 
 // Settings for the castellatedMesh generation
 // Base cell size (level 0) = 0.40 m
-//   level 1 = 200 mm | level 2 = 100 mm | level 3 = 50 mm
-//   level 4 = 25 mm  | level 5 = 12.5 mm | level 6 = 6.25 mm | level 7 = 3.125 mm
+//   level 1 = 200 mm   | level 2 = 100 mm  | level 3 = 50 mm
+//   level 4 = 25 mm    | level 5 = 12.5 mm | level 6 = 6.25 mm
+//   level 7 = 3.125 mm | level 8 = 1.56 mm | level 9 = 0.78 mm
 castellatedMeshControls
 {
     maxLocalCells       2000000;
@@ -78,7 +87,7 @@ castellatedMeshControls
         }
     );
 
-    // Surface-based refinement
+    // Surface-based refinement (per-region levels on multi-solid wing.stl)
     refinementSurfaces
     {
         wing
@@ -87,6 +96,46 @@ castellatedMeshControls
             patchInfo
             {
                 type wall;
+            }
+
+            regions
+            {
+                wingSkin
+                {
+                    level (5 6);
+                    patchInfo
+                    {
+                        type wall;
+                    }
+                }
+
+                // Resolve 2.0-3.0 mm blunt trailing edge with ~2.6-3.8 cells
+                wingTE
+                {
+                    level (9 9);
+                    patchInfo
+                    {
+                        type wall;
+                    }
+                }
+
+                wingTip
+                {
+                    level (5 6);
+                    patchInfo
+                    {
+                        type wall;
+                    }
+                }
+
+                wingRoot
+                {
+                    level (5 5);
+                    patchInfo
+                    {
+                        type wall;
+                    }
+                }
             }
         }
     }
@@ -132,11 +181,11 @@ snapControls
 {
     nSmoothPatch            3;
     tolerance               2.0;
-    nSolveIter              30;
+    nSolveIter              50;
     nRelaxIter              5;
 
     // Feature snapping
-    nFeatureSnapIter        10;
+    nFeatureSnapIter        15;
     implicitFeatureSnap     false;
     explicitFeatureSnap     true;
     multiRegionFeatureSnap  false;
@@ -147,9 +196,16 @@ addLayersControls
 {
     relativeSizes true;
 
+    // Extrude prism layers on aerodynamic skin and tip cap only;
+    // omit wingTE (2-3 mm blunt trailing edge) and wingRoot (flush on symmetry)
     layers
     {
-        wing
+        wingSkin
+        {
+            nSurfaceLayers 5;
+        }
+
+        wingTip
         {
             nSurfaceLayers 5;
         }
@@ -161,7 +217,7 @@ addLayersControls
     nGrow                   0;
 
     // Advanced layer settings
-    featureAngle            130;
+    featureAngle            60;
     slipFeatureAngle        30;
     nRelaxIter              5;
     nSmoothSurfaceNormals   1;
@@ -179,7 +235,7 @@ addLayersControls
 meshQualityControls
 {
     maxNonOrtho             65;
-    maxBoundarySkewness     20;
+    maxBoundarySkewness     4;
     maxInternalSkewness     4;
     maxConcave              80;
     minVol                  1e-13;
@@ -197,6 +253,7 @@ meshQualityControls
     relaxed
     {
         maxNonOrtho         75;
+        maxBoundarySkewness 8;
     }
 }
 

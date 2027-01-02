@@ -9,7 +9,7 @@ This directory defines the 3D half-wing geometry using the **NACA 2412** airfoil
 * [generate_wing.py](./generate_wing.py): parametric Blender script that builds and validates the wing mesh and exports `wing.blend` and `wing.stl`.
 * [render_views.py](./render_views.py): headless Blender script that renders engineering views (`X/Y`, `X/Z`, `Y/Z`, and `3D`) into [renders/](./renders/).
 * [wing.blend](./wing.blend): saved Blender scene (metric units, `1 BU = 1 m`).
-* [wing.stl](./wing.stl): watertight ASCII STL (solid name `wing`) for `snappyHexMesh`.
+* [wing.stl](./wing.stl): watertight multi-region ASCII STL (`wingSkin`, `wingTE`, `wingTip`, `wingRoot`) for `snappyHexMesh`.
 
 To regenerate the geometry and preview renders after editing parameters in [generate_wing.py](./generate_wing.py):
 
@@ -56,3 +56,14 @@ RGB origin triad at `(0, 0, 0)`: **Red** = `+X`, **Green** = `+Y`, **Blue** = `+
 | Y/Z (Front / Dihedral) | 3D Perspective (from `-X, -Y, +Z`) |
 | --- | --- |
 | ![Y/Z view](./renders/view_yz.png) | ![3D view](./renders/view_3d.png) |
+
+## STL Surface Regions
+
+`wing.stl` is exported as a watertight multi-solid ASCII STL with four named regions so `snappyHexMesh` can apply targeted refinement and boundary-layer controls per surface:
+
+| Region (`solid`) | Description |
+| --- | --- |
+| `wingSkin` | Upper and lower aerodynamic airfoil surfaces (leading edge to trailing edge) |
+| `wingTE` | Blunt trailing-edge strip ($t_{\text{TE}} = 2.0\text{–}3.0\text{ mm}$) |
+| `wingTip` | Flat square wingtip cap at $y = 2.0\text{ m}$ |
+| `wingRoot` | Flat root cap at $y = 0.0\text{ m}$ (flush with the `symmetry` plane) |
